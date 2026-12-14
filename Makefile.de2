@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: check rom pipeline bist synth
-check: rom pipeline bist synth
+.PHONY: check rom pipeline bist synth stress extended-bist
+check: rom pipeline bist stress extended-bist synth
 rom:
 	$(PYTHON) scripts/generate_bist.py --check
 pipeline:
@@ -11,7 +11,17 @@ bist:
 	mkdir -p build
 	iverilog -g2012 -Wall -s bist_tb -o build/bist_tb rtl/fir4_pipeline.v fpga/common/fir_bist.v tb/bist_tb.sv
 	vvp build/bist_tb
+stress:
+	$(PYTHON) scripts/generate_extended.py --check --stress
+	iverilog -g2012 -Wall -s pipeline_stress_tb -o build/pipeline_stress_tb rtl/fir4_pipeline.v tb/pipeline_stress_tb.sv
+	vvp build/pipeline_stress_tb
+extended-bist:
+	mkdir -p build
+	$(PYTHON) scripts/generate_extended.py --check
+	iverilog -g2012 -Wall -s bist4096_tb -o build/bist4096_tb rtl/fir4_pipeline.v fpga/common/fir_bist4096.v tb/bist4096_tb.sv
+	vvp build/bist4096_tb
 synth:
 	mkdir -p build
 	yosys -Q -l build/pipeline-synth.log -p 'read_verilog rtl/fir4_pipeline.v; synth -top fir4_pipeline; check -assert; stat; write_json build/pipeline.json'
-	yosys -Q -l build/de2-bist-synth.log -p 'read_verilog rtl/fir4_pipeline.v fpga/common/fir_bist.v fpga/de2/de2_top.v; synth -top de2_top; check -assert; stat'
+	yosys -Q -l build/de2-bist-synth.log -p 'read_verilog rtl/fir4_pipeline.v fpga/common/fir_bist.v; synth -top fir_bist; check -assert; stat'
+	yosys -Q -l build/de2-extended-memory.log -p 'read_verilog rtl/fir4_pipeline.v fpga/common/fir_bist4096.v fpga/de2/de2_top.v; hierarchy -check -top de2_top; proc; opt; memory -nomap; check -assert; stat; write_json build/de2-extended-memory.json'

@@ -3,7 +3,7 @@ set_global_assignment -name FAMILY "Cyclone II"
 set_global_assignment -name DEVICE EP2C35F672C6
 set_global_assignment -name TOP_LEVEL_ENTITY de2_top
 set_global_assignment -name VERILOG_FILE rtl/fir4_pipeline.v
-set_global_assignment -name VERILOG_FILE fpga/common/fir_bist.v
+set_global_assignment -name VERILOG_FILE fpga/common/fir_bist4096.v
 set_global_assignment -name VERILOG_FILE fpga/de2/de2_top.v
 set_global_assignment -name SDC_FILE fpga/de2/de2.sdc
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files

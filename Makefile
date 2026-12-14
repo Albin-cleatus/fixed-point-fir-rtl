@@ -1,6 +1,6 @@
 PYTHON ?= python3
 SEED ?= 42
-COUNT ?= 10000
+COUNT ?= 200000
 .PHONY: all vectors test regression wave synth formal clean
 all: regression synth formal
 vectors:

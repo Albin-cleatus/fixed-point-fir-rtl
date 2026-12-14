@@ -10,6 +10,7 @@ version="$(quartus_sh --version)"
 echo "$version"
 grep -q '13.0.1' <<<"$version" || { echo 'Original Cyclone II DE2 requires Quartus II 13.0sp1 (13.0.1)'; exit 2; }
 python3 scripts/generate_bist.py --check
+python3 scripts/generate_extended.py --check
 mkdir -p build/de2
 # Stage a self-contained project with identical relative source paths.
 cp -r rtl fpga build/de2/

@@ -10,10 +10,10 @@
 | Fit logic elements / registers / memory bits / multipliers | Pending |
 | TimeQuest setup WNS / hold WNS, operating corners | Pending |
 | Unconstrained paths / reviewed exceptions | Pending |
-| LEDG0 pass, LEDR8 count, LEDR9/10 clear | Pending |
+| LEDG0 pass, LEDR8 completion marker, LEDR9/10 clear | Pending |
 | 10 reset/re-run trials | Pending |
 | Power-cycle and reprogram | Pending |
 | Photos / video / reports | Pending |
 | Independent student contribution | Pending |
 
-Acceptance: 256 checked outputs, zero mismatches, no timeout, repeatable reset, verified device and timing. Record failures as well as passes. Attach actual files under evidence/board-run-YYYY-MM-DD/ (remove sensitive asset labels).
+Acceptance: 4,096 checked outputs, zero mismatches, no timeout, repeatable reset, verified device and timing. Record failures as well as passes. Attach actual files under evidence/board-run-YYYY-MM-DD/ (remove sensitive asset labels).
