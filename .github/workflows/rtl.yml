@@ -1,0 +1,33 @@
+name: RTL regression and synthesis
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install open-source HDL tools
+        run: sudo apt-get update && sudo apt-get install -y iverilog yosys make
+      - name: Record versions
+        run: |
+          mkdir -p build
+          python3 --version > build/python-version.txt
+          iverilog -V > build/iverilog-version.txt 2>&1
+      - name: Regression
+        run: make regression
+      - name: Waveform
+        run: make wave COUNT=300
+      - name: Synthesis comparison
+        run: make synth
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fir-rtl-evidence
+          path: build/
