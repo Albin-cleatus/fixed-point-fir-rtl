@@ -18,3 +18,13 @@ Scope: a fixed-coefficient low-pass streaming DSP IP demonstrator, not a commerc
 Design constraints: elastic pipeline stores two in-flight samples, backpressure combinational path through two ready equations. Reset is synchronous inside core; board synchronizer handles asynchronous button release. Constant coefficients and small taps limit generality. Timing advantage is a hypothesis until compared on the same target. BIST logic/ROM overhead must not be attributed to the FIR core.
 
 R11: stress gate requires 102,400 oracle output comparisons across 25 reset epochs, and hits on six explicitly defined event bins (source gap, output stall, full, simultaneous transfers, signed rail, prolonged stall). R12: baseline regression uses 200,000 random cycles per seed across five seeds; reported executed cycles include directed prefixes and drain. These are verification targets, not blanket code coverage or formal proof.
+
+## Additional qualification requirements
+
+| ID | Requirement | Verification |
+|---|---|---|
+| R13 | Randomized midstream reset with full-range data and stalls | Five independent cycle-level traces with exact handshakes and payload comparisons |
+| R14 | Reset masks handshakes and stalls retain payload | Eight-step SAT safety check, reset at step 1 |
+| R15 | Self-test detects blocked output and reference corruption | Both BIST testbenches, positive and negative controls |
+| R16 | Three quiet cycles after final retirement before PASS | Both BIST designs; extended test checks completion latency and sticky status |
+| R17 | Analytical filter characterization | Response script; no physical measurement claim |

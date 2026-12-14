@@ -24,7 +24,7 @@ An independent, vendor-neutral four-tap low-pass accelerator with a reproducible
 
 ## Expanded verification campaign
 
-The verification-scaleup revision retains the measured V1/V2/V3 datapaths and expands tests rather than changing historical results. **Executed and passed:** 1,000,381 baseline clock cycles per architecture (five seeds); 102,400 pipeline output comparisons over 25 separately seeded reset epochs; all six defined event coverage bins; two 4,096-vector BIST simulation trials, including successful mismatch and watchdog negative controls. [Expanded verification evidence and CI logs](evidence/verification-scaleup.md). The new board ROM uses 35 bits per word (16-bit sample plus 19-bit exact weighted sum), or 143,360 logical bits; the omitted 12 low raw bits are always zero. Synchronous ROM read and one transaction at a time avoid a large dual-port combinational ROM. FPGA fit and timing remain pending. No code-coverage percentage or formal proof claimed.
+The verification-scaleup revision retains the measured V1/V2/V3 datapaths and expands tests rather than changing historical results. **Executed and passed:** 1,000,381 baseline clock cycles per architecture (five seeds); 102,400 pipeline output comparisons over 25 separately seeded reset epochs; all six defined event coverage bins; two 4,096-vector BIST simulation trials, including successful mismatch and watchdog negative controls. [Expanded verification evidence and CI logs](evidence/verification-scaleup.md). The new board ROM uses 35 bits per word (16-bit sample plus 19-bit exact weighted sum), or 143,360 logical bits; the omitted 12 low raw bits are always zero. Synchronous ROM read and one transaction at a time avoid a large dual-port combinational ROM. FPGA fit and timing remain pending. No code-coverage percentage or full formal equivalence claimed.
 
 ## Architecture
 
@@ -97,3 +97,7 @@ Original DE2 target only: EP2C35F672C6, 50 MHz, Quartus II 13.0sp1. The DE2-115/
 ## Ownership and limitations
 
 AI-assisted scaffold; owner review approved for V2/V3 publication. Student's independent implementation and board-validation record remain pending. See [review guide](docs/review.md). No proprietary research material, commercial qualification, measured silicon PPA, FPGA timing closure, or formal equivalence claim. Report failed tests and failed timing honestly.
+
+## Qualification follow-up
+
+The expanded campaign is retained. Additional cycle-level oracle checks exercise randomized midstream resets, including resets with both pipeline stages occupied. An eight-step bounded SAT check verifies reset and stalled-output safety. Both the original 256-word self-test and the active 4,096-word DE2 self-test require a quiet drain before reporting PASS. The latter retains its compressed synchronous ROM and watchdog. See [qualification review](docs/qualification-review.md) and run `make -f Makefile.de2 check`. The bounded protocol check is not a full arithmetic proof. Physical board qualification remains pending.

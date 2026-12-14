@@ -9,3 +9,8 @@
 - [Yosys command reference](https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd_ref.html) — reproducible generic mapping, not physical FPGA characterization.
 
 Research checked 14 Dec 2026. Design authored for educational portfolio; not vendor IP.
+
+## Qualification follow-up
+- [LaForest, Rules for Ready/Valid Handshakes](https://www.fpgacpu.ca/fpga/handshake.html) — stability under stall and reset semantics inform the bounded protocol check.
+- [Yosys SAT command](https://yosyshq.readthedocs.io/projects/yosys/en/0.46/cmd/sat.html) — bounded sequential proof semantics and explicit solver timeouts.
+- [MathWorks FIR filter architectures](https://www.mathworks.com/help/dsphdl/ug/hdl-filter-architectures.html) — symmetric coefficient sharing and hardware architecture tradeoffs. No vendor performance or implementation claim is inherited.

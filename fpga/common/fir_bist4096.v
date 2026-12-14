@@ -12,7 +12,8 @@ module fir_bist4096 #(parameter FAULT=0, parameter HANG=0,
     initial $readmemh(ROM_FILE,rom);
     reg [34:0] word;
     reg [1:0] phase;
-    localparam FETCH=2'd0,SEND=2'd1,WAIT_OUT=2'd2;
+    localparam FETCH=2'd0,SEND=2'd1,WAIT_OUT=2'd2,DRAIN=2'd3;
+    reg [1:0] drain_cycles;
     reg [17:0] cycles;
     wire vin=!rst&&!done&&phase==SEND;
     wire rin,vout;
@@ -30,7 +31,7 @@ module fir_bist4096 #(parameter FAULT=0, parameter HANG=0,
     always @(posedge clk) if(!rst&&!done&&phase==FETCH) word<=rom[retired[11:0]];
     always @(posedge clk) begin
         if(rst) begin
-            retired<=0;done<=0;fail<=0;timeout<=0;cycles<=0;phase<=FETCH;
+            retired<=0;done<=0;fail<=0;timeout<=0;cycles<=0;phase<=FETCH;drain_cycles<=0;
         end else if(!done) begin
             cycles<=cycles+1'b1;
             if(cycles==18'd131071) begin done<=1;fail<=1;timeout<=1;end
@@ -41,9 +42,14 @@ module fir_bist4096 #(parameter FAULT=0, parameter HANG=0,
                     if(raw!=expected_raw || y!=scaled[15:0]) begin done<=1;fail<=1;end
                     else begin
                         retired<=retired+1'b1;
-                        if(retired==13'd4095) done<=1;
+                        if(retired==13'd4095) phase<=DRAIN;
                         else phase<=FETCH;
                     end
+                end
+                DRAIN: begin
+                    if(vout) begin done<=1;fail<=1;end
+                    else if(drain_cycles==2'd2) done<=1;
+                    else drain_cycles<=drain_cycles+1'b1;
                 end
                 default: begin done<=1;fail<=1;end
             endcase

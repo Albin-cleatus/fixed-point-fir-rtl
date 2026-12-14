@@ -20,6 +20,9 @@ module bist4096_tb;
             if({d0,f0,t0,r0}!==4'b1000||n0!==13'd4096) $fatal(1,"positive control");
             if({d1,f1,t1,r1}!==4'b1100||n1!==13'd0) $fatal(1,"fault control");
             if({d2,f2,t2,r2}!==4'b1110||n2!==13'd0) $fatal(1,"watchdog control");
+            if(goodcycles!=16388) $fatal(1,"Expected three additional drain cycles, got %0d",goodcycles);
+            repeat(5) @(negedge clk);
+            if({d0,f0,t0,r0}!==4'b1000 || n0!==13'd4096 || {d1,f1,t1,r1}!==4'b1100 || {d2,f2,t2,r2}!==4'b1110) $fatal(1,"non-sticky status");
             $display("PASS extended BIST trial=%0d outputs=%0d good_cycles=%0d fault_detected=1 watchdog_detected=1 timeout_cycles=%0d",trial,n0,goodcycles,cycles);
         end
         $finish;
