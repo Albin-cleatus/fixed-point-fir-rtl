@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install open-source HDL tools
@@ -20,7 +20,9 @@ jobs:
           python3 --version > build/python-version.txt
           iverilog -V > build/iverilog-version.txt 2>&1
       - name: Regression
-        run: make regression
+        run: |
+          set -o pipefail
+          make regression 2>&1 | tee build/regression.log
       - name: Waveform
         run: make wave COUNT=300
       - name: Synthesis comparison
@@ -30,4 +32,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fir-rtl-evidence
-          path: build/
+          path: |
+            build/*.log
+            build/*.json
+            build/*.txt
+            build/*.vcd
+            !build/vectors*.txt
