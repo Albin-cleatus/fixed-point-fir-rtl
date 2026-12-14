@@ -1,0 +1,21 @@
+name: Experimental formal equivalence
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Yosys
+        run: sudo apt-get update && sudo apt-get install -y yosys make
+      - name: Combinational SAT proof (timeout is inconclusive)
+        run: make formal
+      - name: Upload solver evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formal-proof-attempt
+          path: build/formal.log
