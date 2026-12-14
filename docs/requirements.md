@@ -9,10 +9,12 @@ Scope: a fixed-coefficient low-pass streaming DSP IP demonstrator, not a commerc
 | R03 | Stable valid/payload while stalled | Pipeline stall assertion |
 | R04 | Reset flushes both stages and sample history | Reset while full, replay golden stream |
 | R05 | 1 sample/clock sustained, 2 edges acceptance-to-retirement | Unstalled 256-vector test, 258 cycles |
-| R06 | On-board deterministic self-test | 256 ROM samples, pass/fail/timeout, sticky status |
-| R07 | Detect faulty reference | Inject first-word bit fault in BIST testbench |
+| R06 | On-board deterministic self-test | 4,096 ROM samples, pass/fail/timeout, sticky status |
+| R07 | Detect faulty reference | Inject first-word bit fault and blocked sink in extended BIST testbench |
 | R08 | 50 MHz board timing | Quartus fitted design TimeQuest setup/hold, pending |
 | R09 | Repeatable build | Golden ROM consistency, CI, versioned QSF/SDC |
 | R10 | Evidence traceability | Commit ID, tool versions, report hashes and hardware trial form |
 
 Design constraints: elastic pipeline stores two in-flight samples, backpressure combinational path through two ready equations. Reset is synchronous inside core; board synchronizer handles asynchronous button release. Constant coefficients and small taps limit generality. Timing advantage is a hypothesis until compared on the same target. BIST logic/ROM overhead must not be attributed to the FIR core.
+
+R11: stress gate requires 102,400 oracle output comparisons across 25 reset epochs, and hits on six explicitly defined event bins (source gap, output stall, full, simultaneous transfers, signed rail, prolonged stall). R12: baseline regression uses 200,000 random cycles per seed across five seeds; reported executed cycles include directed prefixes and drain. These are verification targets, not blanket code coverage or formal proof.
