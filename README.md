@@ -22,6 +22,10 @@ An independent, vendor-neutral four-tap low-pass accelerator with a reproducible
 
 **Verified V3 pre-hardware trial:** 1,536 correct retired samples over six transport patterns; sustained 256 outputs in 258 clocks; both repeated self-test simulations passed and deliberate fault injection was detected. 534 generic cells, a 31.45% reduction vs V1 and 12.42% increase vs V2. No clock-frequency improvement is claimed without fitted timing. [Exact evidence and limitations](evidence/prehardware-ci.md).
 
+## Expanded verification campaign
+
+The verification-scaleup revision retains the measured V1/V2/V3 datapaths and expands tests rather than changing historical results. New targets: over 1,000,000 baseline clock cycles per architecture (five seeds), 102,400 independently generated pipeline samples over 25 reset epochs, six explicit event coverage bins, and a 4,096-vector board self-test with mismatch and watchdog negative controls. See CI for actual results. The new board ROM uses 35 bits per word (16-bit sample plus 19-bit exact weighted sum), or 143,360 logical bits; the omitted 12 low raw bits are always zero. Synchronous ROM read and one transaction at a time avoid a large dual-port combinational ROM. FPGA fit and timing remain pending. No code-coverage percentage or formal proof claimed.
+
 ## Architecture
 
 ```mermaid
@@ -57,8 +61,8 @@ The optional `make formal` is a separate timeout-bounded proof attempt. Do not t
 |---|---|
 | Python independent convolution | Arithmetic rails, directed and seeded random cases |
 | V1/V2 | Five-seed cycle-by-cycle oracle comparison |
-| V3 | Six 256-sample streams, stall stability, flush while full, throughput check |
-| Board self-test | Generated 256-word golden ROM; raw and quantized comparisons; timeout and injected-fault detection |
+| V3 | Original six streams plus 25 seeded stress epochs; stall stability, flush while full, throughput and six event bins |
+| Board self-test | Generated 4,096-word compressed golden ROM; raw/quantized comparisons; fault and watchdog negative controls in simulation |
 | Generic synthesis | Core and complete BIST top netlists; separate from FPGA fitter metrics |
 | Physical board | Pending actual hardware access; see trial checklist |
 
@@ -92,4 +96,4 @@ Original DE2 target only: EP2C35F672C6, 50 MHz, Quartus II 13.0sp1. The DE2-115/
 
 ## Ownership and limitations
 
-AI-assisted scaffold; owner review approved for V2 publication. Student's independent implementation and board-validation record remain pending. See [review guide](docs/review.md). No proprietary research material, commercial qualification, measured silicon PPA, FPGA timing closure, or formal equivalence claim. Report failed tests and failed timing honestly.
+AI-assisted scaffold; owner review approved for V2/V3 publication. Student's independent implementation and board-validation record remain pending. See [review guide](docs/review.md). No proprietary research material, commercial qualification, measured silicon PPA, FPGA timing closure, or formal equivalence claim. Report failed tests and failed timing honestly.
