@@ -4,7 +4,7 @@
 
 An independent, vendor-neutral four-tap low-pass accelerator with a reproducible optimization study and an on-chip self-test target for the original Altera DE2. Designed to demonstrate engineering tradeoffs from mathematical specification to hardware deployment. This is an educational engineering IP demonstrator, not a commercially qualified product.
 
-[Requirements](docs/requirements.md) · [Measured baseline](docs/results.md) · [Board bring-up](docs/de2-bringup.md) · [Hardware trial](evidence/hardware-trial.md) · [Research](docs/sources.md)
+[Requirements](docs/requirements.md) · [Measured baseline](docs/results.md) · [Pre-hardware CI evidence](evidence/prehardware-ci.md) · [Board bring-up](docs/de2-bringup.md) · [Hardware trial](evidence/hardware-trial.md) · [Research](docs/sources.md)
 
 ## Engineering results
 
@@ -13,12 +13,14 @@ An independent, vendor-neutral four-tap low-pass accelerator with a reproducible
 | Input/output | 16-bit Q1.15 | same | same |
 | Raw accumulator | 34 bits | same | same |
 | Explicit multipliers | 4 | 0 | 0 |
-| Peak sustained throughput | 1 sample/clock | 1 | 1 (target) |
+| Peak sustained throughput, simulation | 1 sample/clock | 1 | 1 |
 | Earliest downstream transfer | 1 clock after accept | 1 | 2 |
-| Generic mapped cells, Yosys 0.33 | 779 | 475 | see new CI |
+| Generic mapped cells, Yosys 0.33 | 779 | 475 | 534 |
 | FPGA place-and-route / timing | pending | pending | pending |
 
 **Verified baseline:** V1 and V2 passed 50,381 cycle-by-cycle oracle comparisons each and achieved a 39.02% reduction in generic mapped cell count. [Original CI evidence](https://github.com/Albin-cleatus/SignalSense/actions/runs/49225479155). This metric is not ASIC area, FPGA logic elements, Fmax, or power. Full combinational SAT equivalence timed out after 120 seconds; no formal proof is claimed.
+
+**Verified V3 pre-hardware trial:** 1,536 correct retired samples over six transport patterns; sustained 256 outputs in 258 clocks; both repeated self-test simulations passed and deliberate fault injection was detected. 534 generic cells, a 31.45% reduction vs V1 and 12.42% increase vs V2. No clock-frequency improvement is claimed without fitted timing. [Exact evidence and limitations](evidence/prehardware-ci.md).
 
 ## Architecture
 
