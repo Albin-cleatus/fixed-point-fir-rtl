@@ -24,7 +24,7 @@ An independent, vendor-neutral four-tap low-pass accelerator with a reproducible
 
 ## Expanded verification campaign
 
-The verification-scaleup revision retains the measured V1/V2/V3 datapaths and expands tests rather than changing historical results. New targets: over 1,000,000 baseline clock cycles per architecture (five seeds), 102,400 independently generated pipeline samples over 25 reset epochs, six explicit event coverage bins, and a 4,096-vector board self-test with mismatch and watchdog negative controls. See CI for actual results. The new board ROM uses 35 bits per word (16-bit sample plus 19-bit exact weighted sum), or 143,360 logical bits; the omitted 12 low raw bits are always zero. Synchronous ROM read and one transaction at a time avoid a large dual-port combinational ROM. FPGA fit and timing remain pending. No code-coverage percentage or formal proof claimed.
+The verification-scaleup revision retains the measured V1/V2/V3 datapaths and expands tests rather than changing historical results. **Executed and passed:** 1,000,381 baseline clock cycles per architecture (five seeds); 102,400 pipeline output comparisons over 25 separately seeded reset epochs; all six defined event coverage bins; two 4,096-vector BIST simulation trials, including successful mismatch and watchdog negative controls. [Expanded verification evidence and CI logs](evidence/verification-scaleup.md). The new board ROM uses 35 bits per word (16-bit sample plus 19-bit exact weighted sum), or 143,360 logical bits; the omitted 12 low raw bits are always zero. Synchronous ROM read and one transaction at a time avoid a large dual-port combinational ROM. FPGA fit and timing remain pending. No code-coverage percentage or formal proof claimed.
 
 ## Architecture
 
