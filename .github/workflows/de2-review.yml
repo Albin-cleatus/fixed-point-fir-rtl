@@ -1,0 +1,25 @@
+name: DE2 engineering verification
+on:
+  push:
+    branches: [release/de2-engineering, main]
+    paths: ['rtl/**','tb/**','fpga/**','scripts/**','Makefile.de2','.github/workflows/de2-review.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y iverilog yosys make
+      - run: |
+          mkdir -p build
+          set -o pipefail
+          make -f Makefile.de2 check 2>&1 | tee build/de2-review.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: de2-prehardware-evidence
+          path: build/

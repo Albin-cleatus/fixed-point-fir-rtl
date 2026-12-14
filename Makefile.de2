@@ -1,0 +1,17 @@
+PYTHON ?= python3
+.PHONY: check rom pipeline bist synth
+check: rom pipeline bist synth
+rom:
+	$(PYTHON) scripts/generate_bist.py --check
+pipeline:
+	mkdir -p build
+	iverilog -g2012 -Wall -s pipeline_tb -o build/pipeline_tb rtl/fir4_pipeline.v tb/pipeline_tb.sv
+	vvp build/pipeline_tb
+bist:
+	mkdir -p build
+	iverilog -g2012 -Wall -s bist_tb -o build/bist_tb rtl/fir4_pipeline.v fpga/common/fir_bist.v tb/bist_tb.sv
+	vvp build/bist_tb
+synth:
+	mkdir -p build
+	yosys -Q -l build/pipeline-synth.log -p 'read_verilog rtl/fir4_pipeline.v; synth -top fir4_pipeline; check -assert; stat; write_json build/pipeline.json'
+	yosys -Q -l build/de2-bist-synth.log -p 'read_verilog rtl/fir4_pipeline.v fpga/common/fir_bist.v fpga/de2/de2_top.v; synth -top de2_top; check -assert; stat'
