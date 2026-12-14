@@ -9,19 +9,22 @@ Scope: a fixed-coefficient low-pass streaming DSP IP demonstrator, not a commerc
 | R03 | Stable valid/payload while stalled | Pipeline stall assertion |
 | R04 | Reset flushes both stages and sample history | Reset while full, replay golden stream |
 | R05 | 1 sample/clock sustained, 2 edges acceptance-to-retirement | Unstalled 256-vector test, 258 cycles |
-| R06 | On-board deterministic self-test | 256 ROM samples, pass/fail/timeout, sticky status |
-| R07 | Detect faulty reference | Inject first-word bit fault in BIST testbench |
+| R06 | On-board deterministic self-test | 4,096 ROM samples, pass/fail/timeout, sticky status |
+| R07 | Detect faulty reference | Inject first-word bit fault and blocked sink in extended BIST testbench |
 | R08 | 50 MHz board timing | Quartus fitted design TimeQuest setup/hold, pending |
 | R09 | Repeatable build | Golden ROM consistency, CI, versioned QSF/SDC |
 | R10 | Evidence traceability | Commit ID, tool versions, report hashes and hardware trial form |
 
 Design constraints: elastic pipeline stores two in-flight samples, backpressure combinational path through two ready equations. Reset is synchronous inside core; board synchronizer handles asynchronous button release. Constant coefficients and small taps limit generality. Timing advantage is a hypothesis until compared on the same target. BIST logic/ROM overhead must not be attributed to the FIR core.
 
-## Qualification additions
+R11: stress gate requires 102,400 oracle output comparisons across 25 reset epochs, and hits on six explicitly defined event bins (source gap, output stall, full, simultaneous transfers, signed rail, prolonged stall). R12: baseline regression uses 200,000 random cycles per seed across five seeds; reported executed cycles include directed prefixes and drain. These are verification targets, not blanket code coverage or formal proof.
+
+## Additional qualification requirements
+
 | ID | Requirement | Verification |
 |---|---|---|
-| R11 | Exercise distinct full-range sample streams with randomized midstream resets and backpressure | Five independent Python oracle traces; compare both handshakes and signed payload each cycle |
-| R12 | Reset masks transfers; previous stalled payload remains stable unless reset intervenes | Eight-step SAT check with reset at step 1; bounded safety only |
-| R13 | Watchdog causes sticky FAIL/timeout if output cannot retire | Simulation-only blocked-output negative control |
-| R14 | BIST cannot declare PASS immediately after the final expected word | Three-cycle quiet drain; unexpected valid causes FAIL |
-| R15 | Quantify ideal filter response and distinguish it from physical measurements | Analytical script, half-power cutoff and normalized magnitude |
+| R13 | Randomized midstream reset with full-range data and stalls | Five independent cycle-level traces with exact handshakes and payload comparisons |
+| R14 | Reset masks handshakes and stalls retain payload | Eight-step SAT safety check, reset at step 1 |
+| R15 | Self-test detects blocked output and reference corruption | Both BIST testbenches, positive and negative controls |
+| R16 | Three quiet cycles after final retirement before PASS | Both BIST designs; extended test checks completion latency and sticky status |
+| R17 | Analytical filter characterization | Response script; no physical measurement claim |

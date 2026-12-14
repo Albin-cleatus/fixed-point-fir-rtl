@@ -20,7 +20,11 @@ An independent, vendor-neutral four-tap low-pass accelerator with a reproducible
 
 **Verified baseline:** V1 and V2 passed 50,381 cycle-by-cycle oracle comparisons each and achieved a 39.02% reduction in generic mapped cell count. [Original CI evidence](https://github.com/Albin-cleatus/SignalSense/actions/runs/49225479155). This metric is not ASIC area, FPGA logic elements, Fmax, or power. Full combinational SAT equivalence timed out after 120 seconds; no formal proof is claimed.
 
-**Historical V3 pre-hardware trial:** 1,536 correct retired samples over six transport patterns; sustained 256 outputs in 258 clocks; both repeated self-test simulations passed and deliberate fault injection was detected. 534 generic cells, a 31.45% reduction vs V1 and 12.42% increase vs V2. No clock-frequency improvement is claimed without fitted timing. The BIST wrapper is subsequently changed; historical wrapper measurements are not current qualification results. [Exact evidence and limitations](evidence/prehardware-ci.md).
+**Verified V3 pre-hardware trial:** 1,536 correct retired samples over six transport patterns; sustained 256 outputs in 258 clocks; both repeated self-test simulations passed and deliberate fault injection was detected. 534 generic cells, a 31.45% reduction vs V1 and 12.42% increase vs V2. No clock-frequency improvement is claimed without fitted timing. [Exact evidence and limitations](evidence/prehardware-ci.md).
+
+## Expanded verification campaign
+
+The verification-scaleup revision retains the measured V1/V2/V3 datapaths and expands tests rather than changing historical results. **Executed and passed:** 1,000,381 baseline clock cycles per architecture (five seeds); 102,400 pipeline output comparisons over 25 separately seeded reset epochs; all six defined event coverage bins; two 4,096-vector BIST simulation trials, including successful mismatch and watchdog negative controls. [Expanded verification evidence and CI logs](evidence/verification-scaleup.md). The new board ROM uses 35 bits per word (16-bit sample plus 19-bit exact weighted sum), or 143,360 logical bits; the omitted 12 low raw bits are always zero. Synchronous ROM read and one transaction at a time avoid a large dual-port combinational ROM. FPGA fit and timing remain pending. No code-coverage percentage or full formal equivalence claimed.
 
 ## Architecture
 
@@ -51,16 +55,14 @@ make wave
 gtkwave build/fir4.vcd
 ```
 
-The DE2 check additionally runs seeded V3 transport stress, a bounded reset/stall SAT check, watchdog fault injection, and an analytical frequency-response calculation. See [qualification review](docs/qualification-review.md) for scope and acceptance gates.
-
 The optional `make formal` is a separate timeout-bounded proof attempt. Do not treat its timeout as a proof or a functional failure. `make all` includes that optional proof and can return nonzero.
 
 | Verification layer | Evidence |
 |---|---|
 | Python independent convolution | Arithmetic rails, directed and seeded random cases |
 | V1/V2 | Five-seed cycle-by-cycle oracle comparison |
-| V3 | Six 256-sample streams plus five seeded cycle traces, stall stability, flush while full, throughput check |
-| Board self-test | Generated 256-word golden ROM; raw and quantized comparisons; timeout and injected-fault detection, quiet drain before PASS |
+| V3 | Original six streams plus 25 seeded stress epochs; stall stability, flush while full, throughput and six event bins |
+| Board self-test | Generated 4,096-word compressed golden ROM; raw/quantized comparisons; fault and watchdog negative controls in simulation |
 | Generic synthesis | Core and complete BIST top netlists; separate from FPGA fitter metrics |
 | Physical board | Pending actual hardware access; see trial checklist |
 
@@ -85,7 +87,7 @@ Original DE2 target only: EP2C35F672C6, 50 MHz, Quartus II 13.0sp1. The DE2-115/
 | rtl/ | Direct, shift-add and pipelined architectures |
 | model/ | Independent software oracle |
 | tb/ | Self-checking tests and fault controls |
-| formal/ | Optional full datapath equivalence target and bounded V3 protocol check |
+| formal/ | Optional full datapath equivalence target |
 | fpga/ | Golden ROM, self-test harness and original DE2 constraints |
 | scripts/ | Generation, comparison and guarded Quartus build |
 | docs/ | Requirements, results, sources and bring-up |
@@ -94,4 +96,8 @@ Original DE2 target only: EP2C35F672C6, 50 MHz, Quartus II 13.0sp1. The DE2-115/
 
 ## Ownership and limitations
 
-AI-assisted scaffold; owner review approved for V2 publication. Student's independent implementation and board-validation record remain pending. See [review guide](docs/review.md). No proprietary research material, commercial qualification, measured silicon PPA, FPGA timing closure, or formal equivalence claim. Report failed tests and failed timing honestly.
+AI-assisted scaffold; owner review approved for V2/V3 publication. Student's independent implementation and board-validation record remain pending. See [review guide](docs/review.md). No proprietary research material, commercial qualification, measured silicon PPA, FPGA timing closure, or formal equivalence claim. Report failed tests and failed timing honestly.
+
+## Qualification follow-up
+
+The expanded campaign is retained. Additional cycle-level oracle checks exercise randomized midstream resets, including resets with both pipeline stages occupied. An eight-step bounded SAT check verifies reset and stalled-output safety. Both the original 256-word self-test and the active 4,096-word DE2 self-test require a quiet drain before reporting PASS. The latter retains its compressed synchronous ROM and watchdog. See [qualification review](docs/qualification-review.md) and run `make -f Makefile.de2 check`. The bounded protocol check is not a full arithmetic proof. Physical board qualification remains pending.
