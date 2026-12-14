@@ -20,7 +20,7 @@ An independent, vendor-neutral four-tap low-pass accelerator with a reproducible
 
 **Verified baseline:** V1 and V2 passed 50,381 cycle-by-cycle oracle comparisons each and achieved a 39.02% reduction in generic mapped cell count. [Original CI evidence](https://github.com/Albin-cleatus/SignalSense/actions/runs/49225479155). This metric is not ASIC area, FPGA logic elements, Fmax, or power. Full combinational SAT equivalence timed out after 120 seconds; no formal proof is claimed.
 
-**Verified V3 pre-hardware trial:** 1,536 correct retired samples over six transport patterns; sustained 256 outputs in 258 clocks; both repeated self-test simulations passed and deliberate fault injection was detected. 534 generic cells, a 31.45% reduction vs V1 and 12.42% increase vs V2. No clock-frequency improvement is claimed without fitted timing. [Exact evidence and limitations](evidence/prehardware-ci.md).
+**Historical V3 pre-hardware trial:** 1,536 correct retired samples over six transport patterns; sustained 256 outputs in 258 clocks; both repeated self-test simulations passed and deliberate fault injection was detected. 534 generic cells, a 31.45% reduction vs V1 and 12.42% increase vs V2. No clock-frequency improvement is claimed without fitted timing. The BIST wrapper is subsequently changed; historical wrapper measurements are not current qualification results. [Exact evidence and limitations](evidence/prehardware-ci.md).
 
 ## Architecture
 
@@ -51,14 +51,16 @@ make wave
 gtkwave build/fir4.vcd
 ```
 
+The DE2 check additionally runs seeded V3 transport stress, a bounded reset/stall SAT check, watchdog fault injection, and an analytical frequency-response calculation. See [qualification review](docs/qualification-review.md) for scope and acceptance gates.
+
 The optional `make formal` is a separate timeout-bounded proof attempt. Do not treat its timeout as a proof or a functional failure. `make all` includes that optional proof and can return nonzero.
 
 | Verification layer | Evidence |
 |---|---|
 | Python independent convolution | Arithmetic rails, directed and seeded random cases |
 | V1/V2 | Five-seed cycle-by-cycle oracle comparison |
-| V3 | Six 256-sample streams, stall stability, flush while full, throughput check |
-| Board self-test | Generated 256-word golden ROM; raw and quantized comparisons; timeout and injected-fault detection |
+| V3 | Six 256-sample streams plus five seeded cycle traces, stall stability, flush while full, throughput check |
+| Board self-test | Generated 256-word golden ROM; raw and quantized comparisons; timeout and injected-fault detection, quiet drain before PASS |
 | Generic synthesis | Core and complete BIST top netlists; separate from FPGA fitter metrics |
 | Physical board | Pending actual hardware access; see trial checklist |
 
@@ -83,7 +85,7 @@ Original DE2 target only: EP2C35F672C6, 50 MHz, Quartus II 13.0sp1. The DE2-115/
 | rtl/ | Direct, shift-add and pipelined architectures |
 | model/ | Independent software oracle |
 | tb/ | Self-checking tests and fault controls |
-| formal/ | Optional full datapath equivalence target |
+| formal/ | Optional full datapath equivalence target and bounded V3 protocol check |
 | fpga/ | Golden ROM, self-test harness and original DE2 constraints |
 | scripts/ | Generation, comparison and guarded Quartus build |
 | docs/ | Requirements, results, sources and bring-up |

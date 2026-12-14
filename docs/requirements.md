@@ -16,3 +16,12 @@ Scope: a fixed-coefficient low-pass streaming DSP IP demonstrator, not a commerc
 | R10 | Evidence traceability | Commit ID, tool versions, report hashes and hardware trial form |
 
 Design constraints: elastic pipeline stores two in-flight samples, backpressure combinational path through two ready equations. Reset is synchronous inside core; board synchronizer handles asynchronous button release. Constant coefficients and small taps limit generality. Timing advantage is a hypothesis until compared on the same target. BIST logic/ROM overhead must not be attributed to the FIR core.
+
+## Qualification additions
+| ID | Requirement | Verification |
+|---|---|---|
+| R11 | Exercise distinct full-range sample streams with randomized midstream resets and backpressure | Five independent Python oracle traces; compare both handshakes and signed payload each cycle |
+| R12 | Reset masks transfers; previous stalled payload remains stable unless reset intervenes | Eight-step SAT check with reset at step 1; bounded safety only |
+| R13 | Watchdog causes sticky FAIL/timeout if output cannot retire | Simulation-only blocked-output negative control |
+| R14 | BIST cannot declare PASS immediately after the final expected word | Three-cycle quiet drain; unexpected valid causes FAIL |
+| R15 | Quantify ideal filter response and distinguish it from physical measurements | Analytical script, half-power cutoff and normalized magnitude |

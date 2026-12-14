@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: check rom pipeline bist synth
-check: rom pipeline bist synth
+.PHONY: check rom pipeline bist synth stress protocol response
+check: rom pipeline stress bist synth protocol response
 rom:
 	$(PYTHON) scripts/generate_bist.py --check
 pipeline:
@@ -15,3 +15,17 @@ synth:
 	mkdir -p build
 	yosys -Q -l build/pipeline-synth.log -p 'read_verilog rtl/fir4_pipeline.v; synth -top fir4_pipeline; check -assert; stat; write_json build/pipeline.json'
 	yosys -Q -l build/de2-bist-synth.log -p 'read_verilog rtl/fir4_pipeline.v fpga/common/fir_bist.v fpga/de2/de2_top.v; synth -top de2_top; check -assert; stat'
+
+# Distinct streams and resets, beyond the fixed BIST ROM.
+stress:
+	mkdir -p build
+	iverilog -g2012 -Wall -s pipeline_stress_tb -o build/pipeline_stress_tb rtl/fir4_pipeline.v tb/pipeline_stress_tb.sv
+	@set -e; for seed in 42 9001 20261214 314159 271828; do \
+	  $(PYTHON) scripts/generate_pipeline_stress.py --seed $$seed --count 10000 --out build/pipeline-$$seed.txt; \
+	  vvp build/pipeline_stress_tb +vectors=build/pipeline-$$seed.txt; done
+protocol:
+	mkdir -p build
+	yosys -Q -l build/pipeline-protocol.log -p 'read_verilog -sv rtl/fir4_pipeline.v formal/pipeline_protocol.sv; prep -top pipeline_protocol -flatten; sat -seq 8 -set-at 1 rst 1 -prove-skip 1 -prove ok 1 -verify -timeout 60'
+
+response:
+	$(PYTHON) scripts/filter_response.py
