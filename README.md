@@ -43,6 +43,23 @@ Transfer function: H(z)=(1+z^-1)^3/8. Coefficients in Q1.15: [4096,12288,12288,4
 
 V3 splits the arithmetic across two independently stallable registers. The history advances only on an input handshake; a downstream stall retains valid and both payloads. Reset flushes both stages and history. There is a two-stage combinational ready chain; this is a custom streaming interface, not certified AXI or Avalon-ST IP.
 
+## Filter response and application limits
+
+The ideal unquantized response is $|H(f)|=|\cos(\pi f/f_s)|^3$, with a half-power cutoff near 0.15008 times the sample rate. Here the sample rate is the rate of uniformly spaced accepted input samples, not necessarily the FPGA clock rate. The following values are analytical, not measured hardware data.
+
+| Normalized frequency f/fs | Magnitude | Gain (dB) |
+|---:|---:|---:|
+| 0.00 | 1.000000 | 0.00 |
+| 0.10 | 0.860239 | -1.31 |
+| 0.20 | 0.529508 | -5.52 |
+| 0.25 | 0.353553 | -9.03 |
+| 0.40 | 0.029508 | -30.60 |
+| 0.50 | 0.000000 | −∞ |
+
+This four-tap binomial filter smooths low-frequency content but is not a sharp anti-aliasing filter. Verify the required stopband attenuation before applying it to a decimation problem. Fixed-point output flooring adds quantization error; the table describes the ideal linear response before that output quantization.
+
+Reproduce the analytical values with `python3 scripts/filter_response.py`.
+
 ## Reproduce on Linux
 
 ```bash
