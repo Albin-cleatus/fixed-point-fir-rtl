@@ -33,7 +33,7 @@ module fir_bist #(parameter FAULT=0, parameter ROM_FILE="fpga/vectors/golden.hex
                 done<=1; fail<=1; timeout<=1;
             end else if(retired==9'd256) begin
                 // Require a quiet drain interval before asserting PASS.
-                if(vout) begin done<=1; fail<=1; end
+                if(vout!==1'b0) begin done<=1; fail<=1; end
                 else if(drain_cycles==2'd2) begin
                     done<=1;
                     if(sent!=9'd256) fail<=1;

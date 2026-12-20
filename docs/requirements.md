@@ -37,3 +37,4 @@ R11: stress gate requires 102,400 oracle output comparisons across 25 reset epoc
 | R19 | Unbounded reset/stall safety from equivalent reset state | Temporal induction target; success requires base and induction proof, timeout is inconclusive |
 | R20 | Unknown reference comparison cannot falsely pass simulation | Inject one unknown bit in each BIST ROM and check definite fail before retirement |
 | R21 | Board-wrapper reset and LED states | Pin-level simulation of actual DE2 top, interrupted trial, complete trials, mismatch and watchdog controls |
+| R22 | Quiet-drain check rejects unknown output-valid simulation state | Force unknown valid after last correct retirement in both BIST wrappers; require definite FAIL |

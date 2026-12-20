@@ -47,7 +47,7 @@ module fir_bist4096 #(parameter FAULT=0, parameter HANG=0,
                     end
                 end
                 DRAIN: begin
-                    if(vout) begin done<=1;fail<=1;end
+                    if(vout!==1'b0) begin done<=1;fail<=1;end
                     else if(drain_cycles==2'd2) done<=1;
                     else drain_cycles<=drain_cycles+1'b1;
                 end

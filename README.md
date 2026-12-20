@@ -51,7 +51,7 @@ The verification-scaleup revision retains the measured V1/V2/V3 datapaths and ex
 
 ## Reset and self-test hardening
 
-V1 and V2 now mask output valid during active reset, matching V3. All three cores discard pending output at the reset edge and prevent a false transfer when reset and sink ready coincide. The two BIST implementations also reject an indeterminate comparison in four-state simulation. [Reproduction and verification results](docs/results.md#reset-and-bist-hardening).
+V1 and V2 now mask output valid during active reset, matching V3. All three cores discard pending output at the reset edge and prevent a false transfer when reset and sink ready coincide. The two BIST implementations also reject an indeterminate data comparison and require a definite idle output-valid signal during the quiet drain in four-state simulation. [Reproduction and verification results](docs/results.md#reset-and-bist-hardening).
 
 ## Architecture
 

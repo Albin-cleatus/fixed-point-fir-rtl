@@ -58,3 +58,8 @@ The current generic cell counts are 780 (V1), 476 (V2) and 534 (V3), using Yosys
 A separate pin-level test drives the actual `de2_top` through its 50 MHz clock, active-low KEY0, LEDR and LEDG ports. It exercises asynchronous assertion of reset, release on the second rising clock, nonzero visible progress before interruption, and repeatable success after resetting. Three completed trials each pass with LEDG0 and LEDR8 asserted after 16,388 clocks. The simulation-only corrupted first expected ROM word produces the FAIL LED in five clocks, and a forced blocked sink produces FAIL and timeout after 131,072 clocks. Terminal states remain stable; clearing the fault and resetting produces another full pass. The production core, board wrapper, ROM and pin constraints remain the same.
 
 Run `make -f Makefile.de2 board-top`, now also included in the DE2 check target. Executed successfully with Icarus Verilog 12.0 on WSL Ubuntu 24.04. This verifies logic-level LED behavior, not physical switches, FPGA pin assignments, timing or actual board operation.
+
+
+## Quiet-drain simulation safety
+
+Independent review forced the FIR output-valid line to an unknown value immediately after the last retirements (256 and 4096, respectively). The original quiet-drain condition interpreted an unknown value as quiet and falsely reported PASS despite an indeterminate output. Both wrappers now require output-valid to be definitely zero on every drain cycle. The new negative controls reject the original implementations and pass after correction on two repeated reset trials, with the completed retirement count retained and FAIL sticky. Binary hardware behavior of the quiet-drain comparison is unchanged; the negative controls exercise four-state simulation semantics.
