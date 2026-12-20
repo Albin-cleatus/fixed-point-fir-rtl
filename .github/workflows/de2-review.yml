@@ -2,7 +2,7 @@ name: DE2 engineering verification
 on:
   push:
     branches: [release/de2-engineering, main]
-    paths: ['rtl/**','tb/**','fpga/**','scripts/**','Makefile.de2','.github/workflows/de2-review.yml']
+    paths: ['rtl/**','tb/**','fpga/**','scripts/**','formal/**','examples/**','Makefile.de2','.github/workflows/de2-review.yml']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -18,6 +18,8 @@ jobs:
           mkdir -p build
           set -o pipefail
           make -f Makefile.de2 check 2>&1 | tee build/de2-review.log
+      - name: Run user-sample CSV demonstration
+        run: python3 examples/run_stream.py examples/samples.txt --out build/file-stream.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -26,3 +28,4 @@ jobs:
             build/*.log
             build/*.json
             build/*.vcd
+            build/file-stream.csv

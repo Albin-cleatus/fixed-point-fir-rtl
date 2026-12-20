@@ -1,0 +1,14 @@
+# Half-scale impulse, signed rails and signed fractional LSB cases.
+16384
+0
+0
+0
+0
+-32768
+32767
+-1
+1
+0
+0
+0
+0

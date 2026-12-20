@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: check rom pipeline bist synth stress extended-bist cycle-stress protocol response example
-check: rom pipeline bist stress extended-bist cycle-stress synth protocol response example
+.PHONY: check rom pipeline bist synth stress extended-bist cycle-stress protocol response example protocol-induction file-stream
+check: rom pipeline bist stress extended-bist cycle-stress synth protocol response example protocol-induction file-stream
 rom:
 	$(PYTHON) scripts/generate_bist.py --check
 pipeline:
@@ -45,3 +45,14 @@ example:
 	mkdir -p build
 	iverilog -g2012 -Wall -s streaming_impulse_tb -o build/streaming_impulse_tb rtl/fir4_pipeline.v examples/streaming_impulse_tb.sv
 	vvp build/streaming_impulse_tb
+
+# Induction from the reset-equivalent all-zero register state.
+# Only the existing reset/stall safety property, not arithmetic or progress.
+protocol-induction:
+	mkdir -p build
+	yosys -V > build/protocol-yosys-version.log
+	yosys -Q -l build/pipeline-protocol-induction.log -p 'read_verilog -sv rtl/fir4_pipeline.v formal/pipeline_protocol.sv; prep -top pipeline_protocol -flatten; sat -seq 2 -tempinduct -set-init-zero -prove ok 1 -verify -timeout 60'
+
+# User-provided integer stream integration and independent CSV oracle.
+file-stream:
+	$(PYTHON) -m unittest discover -s examples -p 'test_*.py'

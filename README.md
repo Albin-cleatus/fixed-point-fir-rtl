@@ -17,7 +17,13 @@ make -f Makefile.de2 example
 make test COUNT=300
 ```
 
-The example target runs a five-output, bit-exact streaming impulse test. The short regression tests the original V1/V2 implementations against a Python oracle. The [integration guide](docs/integration.md) explains the ports, transfer timing, fixed-point representation and expected values. Run the full verification and synthesis suite below before making design claims.
+The example target runs a five-output, bit-exact streaming impulse test. The short regression tests the original V1/V2 implementations against a Python oracle. The [integration guide](docs/integration.md) explains the ports, transfer timing, fixed-point representation and expected values. For your own data, put signed decimal Q1.15 integers (one per line) in a text file and run:
+
+```sh
+python3 examples/run_stream.py examples/samples.txt --out build/stream.csv
+```
+
+The harness simulates the actual V3 RTL with output stalls, independently checks every retired result against direct convolution, and writes a CSV only after all comparisons agree. Use a fresh output filename; existing files are not overwritten. No board or Python dependencies are needed beyond Icarus Verilog. See [user-sample integration](docs/integration.md#user-sample-streams). Run the full verification and synthesis suite below before making design claims.
 
 [Contributing](CONTRIBUTING.md) · [Maintenance roadmap](docs/roadmap.md) · [Issue tracker](https://github.com/Albin-cleatus/fixed-point-fir-rtl/issues) · [License](LICENSE)
 
@@ -121,7 +127,7 @@ Original DE2 target only: EP2C35F672C6, 50 MHz, Quartus II 13.0sp1. The DE2-115/
 | rtl/ | Direct, shift-add and pipelined architectures |
 | model/ | Independent software oracle |
 | tb/ | Self-checking tests and fault controls |
-| formal/ | Optional full datapath equivalence attempt and bounded protocol check |
+| formal/ | Optional full datapath equivalence attempt and protocol safety checks |
 | examples/ | Minimal self-checking streaming integration example |
 | fpga/ | Golden ROM, self-test harness and original DE2 constraints |
 | scripts/ | Generation, comparison and guarded Quartus build |
@@ -135,7 +141,7 @@ Primary maintainer: [Albin Cleatus](https://github.com/Albin-cleatus). The origi
 
 ## Qualification follow-up
 
-The expanded campaign is retained. Additional cycle-level oracle checks exercise randomized midstream resets, including resets with both pipeline stages occupied. An eight-step bounded SAT check verifies reset and stalled-output safety. Both the original 256-word self-test and the active 4,096-word DE2 self-test require a quiet drain before reporting PASS. The latter retains its compressed synchronous ROM and watchdog. See [qualification review](docs/qualification-review.md) and run `make -f Makefile.de2 check`. The bounded protocol check is not a full arithmetic proof. Physical board qualification remains pending.
+The expanded campaign is retained. Additional cycle-level oracle checks exercise randomized midstream resets, including resets with both pipeline stages occupied. An eight-step bounded SAT check verifies reset and stalled-output safety; a separate temporal induction target tests that same safety property from the reset-equivalent zero register state. Both the original 256-word self-test and the active 4,096-word DE2 self-test require a quiet drain before reporting PASS. The latter retains its compressed synchronous ROM and watchdog. See [qualification review](docs/qualification-review.md) and run `make -f Makefile.de2 check`. The bounded protocol check is not a full arithmetic proof. Physical board qualification remains pending.
 
 ## License
 
