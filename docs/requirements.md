@@ -28,3 +28,10 @@ R11: stress gate requires 102,400 oracle output comparisons across 25 reset epoc
 | R15 | Self-test detects blocked output and reference corruption | Both BIST testbenches, positive and negative controls |
 | R16 | Three quiet cycles after final retirement before PASS | Both BIST designs; extended test checks completion latency and sticky status |
 | R17 | Analytical filter characterization | Response script; no physical measurement claim |
+
+## File-driven integration and induction
+
+| ID | Requirement | Verification |
+|---|---|---|
+| R18 | File-driven integration with user-provided Q1.15 data | Validate input, compare every actual V3 output with independent convolution and test output stalls |
+| R19 | Unbounded reset/stall safety from equivalent reset state | Temporal induction target; success requires base and induction proof, timeout is inconclusive |

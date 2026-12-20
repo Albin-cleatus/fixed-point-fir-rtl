@@ -1,4 +1,5 @@
-// Bounded reset/stall safety check, not full arithmetic or liveness equivalence.
+// Reset/stall safety property for bounded checking and temporal induction.
+// Not an arithmetic equivalence, no-drop or liveness proof.
 module pipeline_protocol(
     input wire clk,rst,in_valid,out_ready,
     input wire signed [15:0] in_sample,

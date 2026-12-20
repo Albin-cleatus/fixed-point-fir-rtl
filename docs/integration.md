@@ -35,3 +35,16 @@ The self-checking [streaming impulse example](../examples/streaming_impulse_tb.s
 | 4 | 0 | 0 |
 
 It is a minimal integration example, not a substitute for the full seeded, stall/reset and BIST tests. Use `make -f Makefile.de2 check` for those tests. The underlying interface is custom ready/valid, not certified AXI-Stream or Avalon-ST. Add a wrapper and independent verification when implementing other protocols or clock-domain crossings.
+
+## User sample streams
+
+The file-driven example simulates the real `fir4_pipeline` core with deterministic output backpressure. Provide a UTF-8 text file with one signed decimal Q1.15 integer per line (range -32768 to 32767). Blank lines and comments beginning with `#` are allowed. The input must have between 1 and 1,000,000 samples. No floating-point conversion, automatic tail padding or hardware programming is performed: append three zero samples if you want the remaining impulse-response tail.
+
+```sh
+sudo apt-get install -y python3 iverilog
+python3 examples/run_stream.py examples/samples.txt --out build/stream.csv
+```
+
+The CSV columns are `index,input_q15,raw,output_q15`. Index is the accepted-sample number, not a clock cycle. The testbench checks stall stability, completion and absence of extra outputs. Python independently computes the dot product for each accepted sample, starting from zero history, and compares every raw and quantized output. A mismatch or tool error exits nonzero without creating a result CSV. Existing output files are not overwritten.
+
+Run `make -f Makefile.de2 file-stream` for input validation, known-response and seeded actual-RTL tests. The GitHub DE2 workflow also uploads the demonstration CSV; the same commands can be run without a DE2 board. This example does not establish FPGA timing or physical throughput.
