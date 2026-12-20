@@ -11,7 +11,7 @@ MAX_SAMPLES = 1_000_000
 
 def read_samples(path):
     samples = []
-    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for line_no, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         line = line.partition("#")[0].strip()
         if not line:
             continue
