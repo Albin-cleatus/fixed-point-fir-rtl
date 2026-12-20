@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: check rom pipeline bist synth stress extended-bist cycle-stress protocol response
-check: rom pipeline bist stress extended-bist cycle-stress synth protocol response
+.PHONY: check rom pipeline bist synth stress extended-bist cycle-stress protocol response example
+check: rom pipeline bist stress extended-bist cycle-stress synth protocol response example
 rom:
 	$(PYTHON) scripts/generate_bist.py --check
 pipeline:
@@ -39,3 +39,9 @@ protocol:
 
 response:
 	$(PYTHON) scripts/filter_response.py
+
+# Minimal independent example for new integrators.
+example:
+	mkdir -p build
+	iverilog -g2012 -Wall -s streaming_impulse_tb -o build/streaming_impulse_tb rtl/fir4_pipeline.v examples/streaming_impulse_tb.sv
+	vvp build/streaming_impulse_tb
