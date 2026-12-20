@@ -1,8 +1,25 @@
-# Streaming FIR Accelerator | FPGA Engineering Portfolio
+# Streaming FIR Accelerator — open-source fixed-point RTL
 
 **Fixed-point DSP • elastic RTL pipeline • bit-exact verification • FPGA bring-up**
 
-An independent, vendor-neutral four-tap low-pass accelerator with a reproducible optimization study and an on-chip self-test target for the original Altera DE2. Designed to demonstrate engineering tradeoffs from mathematical specification to hardware deployment. This is an educational engineering IP demonstrator, not a commercially qualified product.
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![RTL regression](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/workflows/rtl.yml/badge.svg?branch=main)](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/workflows/rtl.yml) [![DE2 verification](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/workflows/de2-review.yml/badge.svg?branch=main)](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/workflows/de2-review.yml)
+
+An MIT-licensed, vendor-neutral four-tap low-pass accelerator, independent Python reference model and self-checking verification suite. It is intended for students, educators and FPGA developers learning fixed-point DSP, signed arithmetic, streaming backpressure and reproducible RTL synthesis. The original Altera DE2 self-test provides a path to hardware validation, not a completed physical trial. This is an educational reference implementation, not a commercially qualified product.
+
+## Quick start (simulation, no FPGA required)
+
+```sh
+sudo apt-get update
+sudo apt-get install -y python3 make iverilog yosys
+git clone https://github.com/Albin-cleatus/fixed-point-fir-rtl.git
+cd fixed-point-fir-rtl
+make -f Makefile.de2 example
+make test COUNT=300
+```
+
+The example target runs a five-output, bit-exact streaming impulse test. The short regression tests the original V1/V2 implementations against a Python oracle. The [integration guide](docs/integration.md) explains the ports, transfer timing, fixed-point representation and expected values. Run the full verification and synthesis suite below before making design claims.
+
+[Contributing](CONTRIBUTING.md) · [Maintenance roadmap](docs/roadmap.md) · [Issue tracker](https://github.com/Albin-cleatus/fixed-point-fir-rtl/issues) · [License](LICENSE)
 
 [Requirements](docs/requirements.md) · [Measured baseline](docs/results.md) · [Pre-hardware CI evidence](evidence/prehardware-ci.md) · [Board bring-up](docs/de2-bringup.md) · [Hardware trial](evidence/hardware-trial.md) · [Research](docs/sources.md)
 
@@ -104,7 +121,8 @@ Original DE2 target only: EP2C35F672C6, 50 MHz, Quartus II 13.0sp1. The DE2-115/
 | rtl/ | Direct, shift-add and pipelined architectures |
 | model/ | Independent software oracle |
 | tb/ | Self-checking tests and fault controls |
-| formal/ | Optional full datapath equivalence target |
+| formal/ | Optional full datapath equivalence attempt and bounded protocol check |
+| examples/ | Minimal self-checking streaming integration example |
 | fpga/ | Golden ROM, self-test harness and original DE2 constraints |
 | scripts/ | Generation, comparison and guarded Quartus build |
 | docs/ | Requirements, results, sources and bring-up |
@@ -113,8 +131,12 @@ Original DE2 target only: EP2C35F672C6, 50 MHz, Quartus II 13.0sp1. The DE2-115/
 
 ## Ownership and limitations
 
-AI-assisted scaffold; owner review approved for V2/V3 publication. Student's independent implementation and board-validation record remain pending. See [review guide](docs/review.md). No proprietary research material, commercial qualification, measured silicon PPA, FPGA timing closure, or formal equivalence claim. Report failed tests and failed timing honestly.
+Primary maintainer: [Albin Cleatus](https://github.com/Albin-cleatus). The original design, verification scaffold and documentation were developed with AI assistance; owner review approved V2/V3 publication. See [provenance](NOTICE.md) and [contributing](CONTRIBUTING.md). Student's independent implementation and board-validation record remain pending. See [review guide](docs/review.md). No proprietary research material, commercial qualification, measured silicon PPA, FPGA timing closure, or formal equivalence claim. Report failed tests and failed timing honestly.
 
 ## Qualification follow-up
 
 The expanded campaign is retained. Additional cycle-level oracle checks exercise randomized midstream resets, including resets with both pipeline stages occupied. An eight-step bounded SAT check verifies reset and stalled-output safety. Both the original 256-word self-test and the active 4,096-word DE2 self-test require a quiet drain before reporting PASS. The latter retains its compressed synchronous ROM and watchdog. See [qualification review](docs/qualification-review.md) and run `make -f Makefile.de2 check`. The bounded protocol check is not a full arithmetic proof. Physical board qualification remains pending.
+
+## License
+
+Original repository material is provided under the [MIT License](LICENSE). Toolchains, external references and vendor material retain their own terms; see [NOTICE.md](NOTICE.md).
