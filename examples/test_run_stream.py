@@ -25,6 +25,14 @@ class StreamTests(unittest.TestCase):
                          [2048, 6144, 6144, 2048, 0])
         self.assertEqual(list(expected_outputs([-1])), [(-4096, -1)])
 
+    def test_utf8_bom_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "samples.txt"
+            for contents in ("-32768\n32767\n", "# comments\n-32768\n32767\n"):
+                with self.subTest(contents=contents):
+                    path.write_text(contents, encoding="utf-8-sig")
+                    self.assertEqual(read_samples(path), [-32768, 32767])
+
     def test_rtl_single_sample(self):
         self.assertEqual(simulate([-32768]), [(-134217728, -4096)])
 

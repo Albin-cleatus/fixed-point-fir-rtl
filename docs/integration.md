@@ -38,7 +38,7 @@ It is a minimal integration example, not a substitute for the full seeded, stall
 
 ## User sample streams
 
-The file-driven example simulates the real `fir4_pipeline` core with deterministic output backpressure. Provide a UTF-8 text file with one signed decimal Q1.15 integer per line (range -32768 to 32767). Blank lines and comments beginning with `#` are allowed. The input must have between 1 and 1,000,000 samples. No floating-point conversion, automatic tail padding or hardware programming is performed: append three zero samples if you want the remaining impulse-response tail.
+The file-driven example simulates the real `fir4_pipeline` core with deterministic output backpressure. Provide a UTF-8 text file (with or without a byte-order mark) with one signed decimal Q1.15 integer per line (range -32768 to 32767). Blank lines and comments beginning with `#` are allowed. The input must have between 1 and 1,000,000 samples. No floating-point conversion, automatic tail padding or hardware programming is performed: append three zero samples if you want the remaining impulse-response tail.
 
 ```sh
 sudo apt-get install -y python3 iverilog
