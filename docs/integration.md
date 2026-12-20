@@ -45,6 +45,6 @@ sudo apt-get install -y python3 iverilog
 python3 examples/run_stream.py examples/samples.txt --out build/stream.csv
 ```
 
-The CSV columns are `index,input_q15,raw,output_q15`. Index is the accepted-sample number, not a clock cycle. The testbench checks stall stability, completion and absence of extra outputs. Python independently computes the dot product for each accepted sample, starting from zero history, and compares every raw and quantized output. A mismatch or tool error exits nonzero without creating a result CSV. Existing output files are not overwritten.
+The CSV columns are `index,input_q15,raw,output_q15`. Index is the accepted-sample number, not a clock cycle. The testbench checks stall stability, completion and absence of extra outputs. Python independently computes the dot product for each accepted sample, starting from zero history, and compares every raw and quantized output. A mismatch or tool error exits nonzero without creating a result CSV. An existing output path is rejected before simulation, and exclusive file creation prevents overwriting a path created in the meantime.
 
-Run `make -f Makefile.de2 file-stream` for input validation, known-response and seeded actual-RTL tests. The GitHub DE2 workflow also uploads the demonstration CSV; the same commands can be run without a DE2 board. This example does not establish FPGA timing or physical throughput.
+Run `make -f Makefile.de2 file-stream` for input validation, known-response, seeded actual-RTL and command-line CSV export tests. The GitHub DE2 workflow also uploads the demonstration CSV; the same commands can be run without a DE2 board. This example does not establish FPGA timing or physical throughput.

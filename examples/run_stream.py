@@ -67,6 +67,8 @@ def main():
     try:
         if args.samples.resolve() == args.out.resolve():
             raise ValueError("input and output must be different files")
+        if args.out.exists() or args.out.is_symlink():
+            raise ValueError(f"output already exists: {args.out}")
         samples = read_samples(args.samples)
         results = simulate(samples)
         args.out.parent.mkdir(parents=True, exist_ok=True)
