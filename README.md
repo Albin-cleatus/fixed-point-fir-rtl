@@ -23,7 +23,7 @@ The example target runs a five-output, bit-exact streaming impulse test. The sho
 python3 examples/run_stream.py examples/samples.txt --out build/stream.csv
 ```
 
-The harness simulates the actual V3 RTL with output stalls, independently checks every retired result against direct convolution, and writes a CSV only after all comparisons agree. Use a fresh output filename; existing files are not overwritten. No board or Python dependencies are needed beyond Icarus Verilog. See [user-sample integration](docs/integration.md#user-sample-streams). Run the full verification and synthesis suite below before making design claims.
+The harness simulates the actual V3 RTL with output stalls, independently checks every retired result against direct convolution, and writes a CSV only after all comparisons agree. Use a fresh output filename; existing files are not overwritten. Only Python 3 and Icarus Verilog are needed for this example; no board or third-party Python packages. See [user-sample integration](docs/integration.md#user-sample-streams). Run the full verification and synthesis suite below before making design claims.
 
 [Contributing](CONTRIBUTING.md) · [Maintenance roadmap](docs/roadmap.md) · [Issue tracker](https://github.com/Albin-cleatus/fixed-point-fir-rtl/issues) · [License](LICENSE)
 
@@ -141,7 +141,7 @@ Primary maintainer: [Albin Cleatus](https://github.com/Albin-cleatus). The origi
 
 ## Qualification follow-up
 
-The expanded campaign is retained. Additional cycle-level oracle checks exercise randomized midstream resets, including resets with both pipeline stages occupied. An eight-step bounded SAT check verifies reset and stalled-output safety; a separate temporal induction target tests that same safety property from the reset-equivalent zero register state. Both the original 256-word self-test and the active 4,096-word DE2 self-test require a quiet drain before reporting PASS. The latter retains its compressed synchronous ROM and watchdog. See [qualification review](docs/qualification-review.md) and run `make -f Makefile.de2 check`. The bounded protocol check is not a full arithmetic proof. Physical board qualification remains pending.
+The expanded campaign is retained. Additional cycle-level oracle checks exercise randomized midstream resets, including resets with both pipeline stages occupied. An eight-step bounded SAT check verifies reset and stalled-output safety; a separate temporal induction target proved that same safety property from the reset-equivalent zero register state. [Executed proof and file-stream evidence](evidence/stream-integration.md). Both the original 256-word self-test and the active 4,096-word DE2 self-test require a quiet drain before reporting PASS. The latter retains its compressed synchronous ROM and watchdog. See [qualification review](docs/qualification-review.md) and run `make -f Makefile.de2 check`. The bounded protocol check is not a full arithmetic proof. Physical board qualification remains pending.
 
 ## License
 
