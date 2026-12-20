@@ -106,7 +106,7 @@ The optional `make formal` is a separate timeout-bounded proof attempt. Do not t
 | Python independent convolution | Arithmetic rails, directed and seeded random cases |
 | V1/V2 | Five-seed cycle-by-cycle oracle comparison |
 | V3 | Original six streams plus 25 seeded stress epochs; stall stability, flush while full, throughput and six event bins |
-| Board self-test | Generated 4,096-word compressed golden ROM; raw/quantized comparisons; fault and watchdog negative controls in simulation |
+| Board self-test | Generated 4,096-word compressed golden ROM; raw/quantized comparisons; fault and watchdog negative controls; [board wrapper reset and LEDs](docs/results.md#board-wrapper-simulation) |
 | Generic synthesis | Core and complete BIST top netlists; separate from FPGA fitter metrics |
 | Physical board | Pending actual hardware access; see trial checklist |
 

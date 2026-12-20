@@ -36,3 +36,4 @@ R11: stress gate requires 102,400 oracle output comparisons across 25 reset epoc
 | R18 | File-driven integration with user-provided Q1.15 data | Validate input, compare every actual V3 output with independent convolution and test output stalls |
 | R19 | Unbounded reset/stall safety from equivalent reset state | Temporal induction target; success requires base and induction proof, timeout is inconclusive |
 | R20 | Unknown reference comparison cannot falsely pass simulation | Inject one unknown bit in each BIST ROM and check definite fail before retirement |
+| R21 | Board-wrapper reset and LED states | Pin-level simulation of actual DE2 top, interrupted trial, complete trials, mismatch and watchdog controls |

@@ -51,3 +51,10 @@ Local execution on WSL Ubuntu 24.04 with Icarus Verilog 12.0 and Yosys 0.33 (git
 | Protocol SAT and induction within DE2 check | Both succeeded for the existing V3 reset/stall safety property. |
 
 The current generic cell counts are 780 (V1), 476 (V2) and 534 (V3), using Yosys 0.33. The extra reset masking changes each legacy implementation by one generic cell compared with the recorded historical baseline. The V2 reduction is now 304 cells (38.97%) relative to V1. These are local generic synthesis results. The original full arithmetic SAT attempt remains inconclusive. Quartus fitting, physical FPGA timing and actual hardware self-test are pending.
+
+
+## Board wrapper simulation
+
+A separate pin-level test drives the actual `de2_top` through its 50 MHz clock, active-low KEY0, LEDR and LEDG ports. It exercises asynchronous assertion of reset, release on the second rising clock, nonzero visible progress before interruption, and repeatable success after resetting. Three completed trials each pass with LEDG0 and LEDR8 asserted after 16,388 clocks. The simulation-only corrupted first expected ROM word produces the FAIL LED in five clocks, and a forced blocked sink produces FAIL and timeout after 131,072 clocks. Terminal states remain stable; clearing the fault and resetting produces another full pass. The production core, board wrapper, ROM and pin constraints remain the same.
+
+Run `make -f Makefile.de2 board-top`, now also included in the DE2 check target. Executed successfully with Icarus Verilog 12.0 on WSL Ubuntu 24.04. This verifies logic-level LED behavior, not physical switches, FPGA pin assignments, timing or actual board operation.
