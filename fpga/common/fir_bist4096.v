@@ -39,7 +39,7 @@ module fir_bist4096 #(parameter FAULT=0, parameter HANG=0,
                 FETCH: phase<=SEND;
                 SEND: if(vin&&rin) phase<=WAIT_OUT;
                 WAIT_OUT: if(vout&&rout) begin
-                    if(raw!=expected_raw || y!=scaled[15:0]) begin done<=1;fail<=1;end
+                    if((raw==expected_raw && y==scaled[15:0])!==1'b1) begin done<=1;fail<=1;end
                     else begin
                         retired<=retired+1'b1;
                         if(retired==13'd4095) phase<=DRAIN;

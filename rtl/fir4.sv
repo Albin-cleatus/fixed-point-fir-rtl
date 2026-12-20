@@ -23,21 +23,23 @@ module fir4 #(parameter OPT=0)(
     input wire clk,rst,in_valid,
     output wire in_ready,
     input wire signed [15:0] in_sample,
-    output reg out_valid,
+    output wire out_valid,
     input wire out_ready,
     output reg signed [15:0] out_sample,
     output reg signed [33:0] out_raw
 );
     reg signed [15:0] z1,z2,z3;
+    reg pending_valid;
     wire signed [33:0] raw;
     wire signed [33:0] scaled=raw>>>15;
     fir_math #(.OPT(OPT)) math(in_sample,z1,z2,z3,raw);
-    assign in_ready=!rst && (!out_valid || out_ready);
+    assign in_ready=!rst && (!pending_valid || out_ready);
+    assign out_valid=!rst && pending_valid;
     always @(posedge clk) begin
         if(rst) begin
-            z1<=0; z2<=0; z3<=0; out_valid<=0; out_sample<=0; out_raw<=0;
+            z1<=0; z2<=0; z3<=0; pending_valid<=0; out_sample<=0; out_raw<=0;
         end else if(in_ready) begin
-            out_valid<=in_valid;
+            pending_valid<=in_valid;
             if(in_valid) begin
                 z3<=z2; z2<=z1; z1<=in_sample;
                 out_sample<=scaled[15:0]; out_raw<=raw;

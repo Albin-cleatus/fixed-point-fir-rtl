@@ -36,11 +36,11 @@ def generate(seed,count,path):
     def cycle(r,v,q,s):
         nonlocal pending,hist,accepted,retired,flushed,stalls
         ready=int(not r and (pending is None or q))
-        valid=int(pending is not None)
+        valid=int(not r and pending is not None)
         raw=pending if valid else 0
         rows.append((r,v,q,s,ready,valid,raw//32768,raw))
         if r:
-            flushed+=valid; hist=[0]*4; pending=None
+            flushed+=int(pending is not None); hist=[0]*4; pending=None
         else:
             if valid and q:
                 retired+=1; pending=None
@@ -55,7 +55,7 @@ def generate(seed,count,path):
     cycle(0,0,1,0)
     cycle(0,1,0,12345)
     for _ in range(32): cycle(0,1,0,-12345)
-    cycle(1,1,0,-12345)
+    cycle(1,1,1,-12345)
     cycle(0,0,1,0)
     held=None
     for _ in range(count):
@@ -67,7 +67,7 @@ def generate(seed,count,path):
     cycle(0,0,1,0); cycle(0,0,1,0)
     assert pending is None and accepted==retired+flushed
     for a,b in zip(rows,rows[1:]):
-        if not a[0] and a[5] and not a[2]:
+        if not a[0] and a[5] and not a[2] and not b[0]:
             assert b[5:] == a[5:],(a,b)
         if not a[0] and a[1] and not a[4] and not b[0]:
             assert b[1] and b[3]==a[3],(a,b)

@@ -24,7 +24,7 @@ R11: stress gate requires 102,400 oracle output comparisons across 25 reset epoc
 | ID | Requirement | Verification |
 |---|---|---|
 | R13 | Randomized midstream reset with full-range data and stalls | Five independent cycle-level traces with exact handshakes and payload comparisons |
-| R14 | Reset masks handshakes and stalls retain payload | Eight-step SAT safety check, reset at step 1 |
+| R14 | Reset masks handshakes and stalls retain payload | Cycle oracle for V1/V2; eight-step SAT safety check for V3, reset at step 1 |
 | R15 | Self-test detects blocked output and reference corruption | Both BIST testbenches, positive and negative controls |
 | R16 | Three quiet cycles after final retirement before PASS | Both BIST designs; extended test checks completion latency and sticky status |
 | R17 | Analytical filter characterization | Response script; no physical measurement claim |
@@ -35,3 +35,4 @@ R11: stress gate requires 102,400 oracle output comparisons across 25 reset epoc
 |---|---|---|
 | R18 | File-driven integration with user-provided Q1.15 data | Validate input, compare every actual V3 output with independent convolution and test output stalls |
 | R19 | Unbounded reset/stall safety from equivalent reset state | Temporal induction target; success requires base and induction proof, timeout is inconclusive |
+| R20 | Unknown reference comparison cannot falsely pass simulation | Inject one unknown bit in each BIST ROM and check definite fail before retirement |

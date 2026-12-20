@@ -31,3 +31,23 @@ Tool: Yosys 0.33 (git sha1 2584903a060). Both variants synthesized with identica
 The full 64-input-bit combinational SAT equivalence query exceeded its 120-second solver timeout. This is inconclusive: no successful formal proof or counterexample was reported. The original workflow failed on this step even though regression, waveform and synthesis succeeded. The standalone repository separates mandatory simulation/synthesis CI from the manually triggered experimental SAT target. Run `make formal` locally to reproduce the original timeout-bounded proof attempt. The test and synthesis CI passing does not imply formal equivalence.
 
 Artifacts: [original evidence bundle](https://github.com/Albin-cleatus/SignalSense/actions/runs/49225479155/artifacts/16722563336) (GitHub retention and login may apply). Reproduce with `make regression`, `make synth`, `make wave` and `make formal`.
+
+
+## Reset and BIST hardening
+
+A local maintenance audit on 21 December 2026 reproduced two protocol/verification defects against commit `0ef42b1`.
+
+- The original V1/V2 output-valid register could remain asserted up to the active reset clock edge. A sink with ready high could see a transfer during reset. Updating the independent cycle oracle to require both handshakes masked during reset exposed the failure at cycle 72 of the 300-cycle random regression.
+- Both original BIST comparators treated an unknown equality result as a successful match in four-state simulation. Substituting one unknown reference bit in each testbench's first ROM word caused both original testbenches to fail the new negative control. The updated comparators count only a definite match as a success.
+
+The fixes retain the coefficient arithmetic, align V1/V2 reset handshakes with V3, and leave the golden ROM contents byte-identical. LF attributes on ROM and shell files prevent a Windows checkout from invalidating byte-for-byte ROM checks.
+
+Local execution on WSL Ubuntu 24.04 with Icarus Verilog 12.0 and Yosys 0.33 (git sha1 2584903a060):
+
+| Command / check | Result |
+| --- | --- |
+| `make regression synth` | 1,000,381 oracle cycles checked per V1/V2 architecture. Synthesized and passed structural checks for both variants. |
+| `make -f Makefile.de2 check` | Passed six pipeline patterns, 102,400 independent stream outputs, six event bins, five cycle-stress seeds, original and extended BIST trials, structural synthesis and six file-stream tests. Both BIST variants detected the unknown reference bit on two reset trials. |
+| Protocol SAT and induction within DE2 check | Both succeeded for the existing V3 reset/stall safety property. |
+
+The current generic cell counts are 780 (V1), 476 (V2) and 534 (V3), using Yosys 0.33. The extra reset masking changes each legacy implementation by one generic cell compared with the recorded historical baseline. The V2 reduction is now 304 cells (38.97%) relative to V1. These are local generic synthesis results. The original full arithmetic SAT attempt remains inconclusive. Quartus fitting, physical FPGA timing and actual hardware self-test are pending.

@@ -38,7 +38,7 @@ The harness simulates the actual V3 RTL with output stalls, independently checks
 | Explicit multipliers | 4 | 0 | 0 |
 | Peak sustained throughput, simulation | 1 sample/clock | 1 | 1 |
 | Earliest downstream transfer | 1 clock after accept | 1 | 2 |
-| Generic mapped cells, Yosys 0.33 | 779 | 475 | 534 |
+| Generic mapped cells, Yosys 0.33 (current local revision) | 780 | 476 | 534 |
 | FPGA place-and-route / timing | pending | pending | pending |
 
 **Verified baseline:** V1 and V2 passed 50,381 cycle-by-cycle oracle comparisons each and achieved a 39.02% reduction in generic mapped cell count. [Original CI evidence](https://github.com/Albin-cleatus/SignalSense/actions/runs/49225479155). This metric is not ASIC area, FPGA logic elements, Fmax, or power. Full combinational SAT equivalence timed out after 120 seconds; no formal proof is claimed.
@@ -48,6 +48,10 @@ The harness simulates the actual V3 RTL with output stalls, independently checks
 ## Expanded verification campaign
 
 The verification-scaleup revision retains the measured V1/V2/V3 datapaths and expands tests rather than changing historical results. **Executed and passed:** 1,000,381 baseline clock cycles per architecture (five seeds); 102,400 pipeline output comparisons over 25 separately seeded reset epochs; all six defined event coverage bins; two 4,096-vector BIST simulation trials, including successful mismatch and watchdog negative controls. [Expanded verification evidence and CI logs](evidence/verification-scaleup.md). The new board ROM uses 35 bits per word (16-bit sample plus 19-bit exact weighted sum), or 143,360 logical bits; the omitted 12 low raw bits are always zero. Synchronous ROM read and one transaction at a time avoid a large dual-port combinational ROM. FPGA fit and timing remain pending. No code-coverage percentage or full formal equivalence claimed.
+
+## Reset and self-test hardening
+
+V1 and V2 now mask output valid during active reset, matching V3. All three cores discard pending output at the reset edge and prevent a false transfer when reset and sink ready coincide. The two BIST implementations also reject an indeterminate comparison in four-state simulation. [Reproduction and verification results](docs/results.md#reset-and-bist-hardening).
 
 ## Architecture
 

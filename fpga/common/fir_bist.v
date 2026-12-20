@@ -40,7 +40,7 @@ module fir_bist #(parameter FAULT=0, parameter ROM_FILE="fpga/vectors/golden.hex
                 end else drain_cycles<=drain_cycles+1'b1;
             end else if(vout && rout) begin
                 if(retired>=9'd256 || retired>=sent ||
-                   raw!=expect_raw || result!=expect_scaled[15:0]) begin
+                   (raw==expect_raw && result==expect_scaled[15:0])!==1'b1) begin
                     done<=1; fail<=1;
                 end else begin
                     retired<=retired+1'b1;
