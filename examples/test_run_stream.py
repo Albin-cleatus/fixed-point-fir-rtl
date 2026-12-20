@@ -1,4 +1,7 @@
+import csv
 import random
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,6 +33,56 @@ class StreamTests(unittest.TestCase):
         samples = [16384, 0, 0, 0, 0] + [-32768, 32767, -1, 1] * 8
         samples += [rng.randint(-32768, 32767) for _ in range(4096)]
         self.assertEqual(simulate(samples), list(expected_outputs(samples)))
+
+
+class StreamCLITests(unittest.TestCase):
+    def run_cli(self, samples, output):
+        script = Path(__file__).with_name("run_stream.py")
+        return subprocess.run(
+            [sys.executable, str(script), str(samples), "--out", str(output)],
+            capture_output=True, text=True, timeout=60,
+        )
+
+    def test_export_and_refuse_existing_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            samples = root / "input samples.txt"
+            output = root / "new directory" / "result.csv"
+            samples.write_text("16384\n0\n0\n0\n0\n", encoding="utf-8")
+            result = self.run_cli(samples, output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("PASS: 5 RTL outputs", result.stdout)
+            with output.open(encoding="utf-8", newline="") as source:
+                rows = list(csv.reader(source))
+            self.assertEqual(rows, [
+                ["index", "input_q15", "raw", "output_q15"],
+                ["0", "16384", "67108864", "2048"],
+                ["1", "0", "201326592", "6144"],
+                ["2", "0", "201326592", "6144"],
+                ["3", "0", "67108864", "2048"],
+                ["4", "0", "0", "0"],
+            ])
+            before = output.read_bytes()
+            samples.write_text("1\n", encoding="utf-8")
+            result = self.run_cli(samples, output)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("output already exists", result.stderr)
+            self.assertEqual(output.read_bytes(), before)
+
+    def test_invalid_input_does_not_publish_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            samples, output = root / "bad.txt", root / "result.csv"
+            samples.write_text("32768\n", encoding="utf-8")
+            result = self.run_cli(samples, output)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("outside signed 16-bit range", result.stderr)
+            self.assertFalse(output.exists())
+
+            result = self.run_cli(samples, samples)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("input and output must be different", result.stderr)
+            self.assertEqual(samples.read_text(encoding="utf-8"), "32768\n")
 
 
 if __name__ == "__main__":
