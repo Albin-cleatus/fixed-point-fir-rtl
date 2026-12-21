@@ -1,6 +1,7 @@
 """Simulate the actual FIR RTL on signed decimal Q1.15 samples and verify CSV results."""
 import argparse
 import csv
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -15,10 +16,9 @@ def read_samples(path):
         line = line.partition("#")[0].strip()
         if not line:
             continue
-        try:
-            sample = int(line, 10)
-        except ValueError as exc:
-            raise ValueError(f"line {line_no}: expected one signed decimal integer") from exc
+        if not re.fullmatch(r"[+-]?[0-9]+", line):
+            raise ValueError(f"line {line_no}: expected one signed decimal integer")
+        sample = int(line, 10)
         if not -32768 <= sample <= 32767:
             raise ValueError(f"line {line_no}: sample outside signed 16-bit range")
         samples.append(sample)
@@ -63,6 +63,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("samples", type=Path, help="one signed decimal Q1.15 integer per line")
     parser.add_argument("--out", type=Path, required=True, help="verified output CSV")
+    parser.add_argument("--flush-tail", action="store_true",
+                        help="append three zero inputs to emit the remaining FIR response")
     args = parser.parse_args()
     try:
         if args.samples.resolve() == args.out.resolve():
@@ -70,6 +72,10 @@ def main():
         if args.out.exists() or args.out.is_symlink():
             raise ValueError(f"output already exists: {args.out}")
         samples = read_samples(args.samples)
+        if args.flush_tail:
+            if len(samples) > MAX_SAMPLES - 3:
+                raise ValueError(f"at most {MAX_SAMPLES - 3} input samples with --flush-tail")
+            samples.extend([0, 0, 0])
         results = simulate(samples)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         # Do not generate a result file until every RTL output agrees with the oracle.
