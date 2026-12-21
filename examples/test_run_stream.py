@@ -15,7 +15,7 @@ class StreamTests(unittest.TestCase):
             path = Path(directory) / "samples.txt"
             path.write_text("# comments\n-32768\n\n32767 # rail\n-1\n")
             self.assertEqual(read_samples(path), [-32768, 32767, -1])
-            for invalid in ("", "32768\n", "-32769\n", "1 2\n", "1.5\n"):
+            for invalid in ("", "32768\n", "-32769\n", "1 2\n", "1.5\n", "1_000\n", "\uff11\n"):
                 path.write_text(invalid)
                 with self.assertRaises(ValueError):
                     read_samples(path)
@@ -44,10 +44,10 @@ class StreamTests(unittest.TestCase):
 
 
 class StreamCLITests(unittest.TestCase):
-    def run_cli(self, samples, output):
+    def run_cli(self, samples, output, *options):
         script = Path(__file__).with_name("run_stream.py")
         return subprocess.run(
-            [sys.executable, str(script), str(samples), "--out", str(output)],
+            [sys.executable, str(script), str(samples), "--out", str(output), *options],
             capture_output=True, text=True, timeout=60,
         )
 
@@ -91,6 +91,24 @@ class StreamCLITests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("input and output must be different", result.stderr)
             self.assertEqual(samples.read_text(encoding="utf-8"), "32768\n")
+
+    def test_flush_tail_is_explicit_and_matches_full_impulse_response(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            samples = root / "input.txt"
+            output = root / "tail.csv"
+            samples.write_text("16384\n", encoding="utf-8")
+            result = self.run_cli(samples, output, "--flush-tail")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            with output.open(encoding="utf-8", newline="") as source:
+                self.assertEqual(list(csv.reader(source)), [
+                    ["index", "input_q15", "raw", "output_q15"],
+                    ["0", "16384", "67108864", "2048"],
+                    ["1", "0", "201326592", "6144"],
+                    ["2", "0", "201326592", "6144"],
+                    ["3", "0", "67108864", "2048"],
+                ])
+            self.assertEqual(samples.read_text(encoding="utf-8"), "16384\n")
 
 
 if __name__ == "__main__":
