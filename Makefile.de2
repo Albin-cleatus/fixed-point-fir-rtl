@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: check rom pipeline bist synth stress extended-bist cycle-stress protocol response example protocol-induction file-stream board-top
-check: rom pipeline bist stress extended-bist cycle-stress synth protocol response example protocol-induction file-stream board-top
+.PHONY: check rom pipeline bist synth stress extended-bist cycle-stress protocol response example protocol-induction file-stream board-top basys3-top basys3-synth
+check: rom pipeline bist stress extended-bist cycle-stress synth protocol response example protocol-induction file-stream board-top basys3-top basys3-synth
 rom:
 	$(PYTHON) scripts/generate_bist.py --check
 pipeline:
@@ -63,3 +63,14 @@ board-top:
 	mkdir -p build
 	iverilog -g2012 -Wall -s de2_top_tb -o build/de2_top_tb rtl/fir4_pipeline.v fpga/common/fir_bist4096.v fpga/de2/de2_top.v tb/de2_top_tb.sv
 	vvp build/de2_top_tb
+
+basys3-top:
+	mkdir -p build
+	iverilog -g2012 -Wall -s basys3_top_tb -o build/basys3_top_tb rtl/fir4_pipeline.v fpga/common/fir_bist4096.v fpga/basys3/basys3_top.v tb/basys3_top_tb.sv
+	vvp build/basys3_top_tb
+
+# Artix-7 technology mapping is a fit estimate, not Vivado implementation/timing.
+basys3-synth:
+	mkdir -p build/basys3
+	cp fpga/vectors/golden4096.hex build/basys3/golden4096.mem
+	yosys -Q -l build/basys3-synth.log -p 'read_verilog rtl/fir4_pipeline.v fpga/common/fir_bist4096.v fpga/basys3/basys3_top.v; synth_xilinx -family xc7 -top basys3_top; check -assert; stat; write_json build/basys3-synth.json'

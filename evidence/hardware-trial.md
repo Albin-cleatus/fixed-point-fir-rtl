@@ -17,3 +17,19 @@
 | Independent student contribution | Pending |
 
 Acceptance: 4,096 checked outputs, zero mismatches, no timeout, repeatable reset, verified device and timing. Record failures as well as passes. Attach actual files under evidence/board-run-YYYY-MM-DD/ (remove sensitive asset labels).
+
+## Digilent Basys 3 trial — NOT YET EXECUTED
+
+| Field | Actual result |
+|---|---|
+| Date/operator, board marking and JTAG ID | Pending |
+| Repository commit and Vivado version | Pending |
+| Bitstream SHA256 | Pending |
+| Routed LUT / FF / BRAM / DSP utilization | Pending |
+| Setup / hold WNS at requested 100 MHz | Pending |
+| Reviewed timing exceptions and DRC | Pending |
+| LD15 PASS, LD8 completion, LD11 heartbeat, other LEDs off | Pending |
+| Ten reset/re-run trials and power-cycle/reprogram | Pending |
+| Photos / video / reports | Pending |
+
+See [Basys 3 bring-up](../docs/basys3-bringup.md).
