@@ -4,7 +4,7 @@
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![RTL regression](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/workflows/rtl.yml/badge.svg?branch=main)](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/workflows/rtl.yml) [![DE2 verification](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/workflows/de2-review.yml/badge.svg?branch=main)](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/workflows/de2-review.yml)
 
-An MIT-licensed, vendor-neutral four-tap low-pass accelerator, independent Python reference model and self-checking verification suite. It is intended for students, educators and FPGA developers learning fixed-point DSP, signed arithmetic, streaming backpressure and reproducible RTL synthesis. The original Altera DE2 self-test provides a path to hardware validation, not a completed physical trial. This is an educational reference implementation, not a commercially qualified product.
+An MIT-licensed, vendor-neutral four-tap low-pass accelerator, independent Python reference model and self-checking verification suite. It is intended for students, educators and FPGA developers learning fixed-point DSP, signed arithmetic, streaming backpressure and reproducible RTL synthesis. The Altera DE2 and Digilent Basys 3 self-tests provide paths to hardware validation, not completed physical trials. This is an educational reference implementation, not a commercially qualified product.
 
 ## Quick start (simulation, no FPGA required)
 
@@ -27,7 +27,7 @@ The harness simulates the actual V3 RTL with output stalls, independently checks
 
 [Contributing](CONTRIBUTING.md) · [Maintenance roadmap](docs/roadmap.md) · [Issue tracker](https://github.com/Albin-cleatus/fixed-point-fir-rtl/issues) · [License](LICENSE)
 
-[Requirements](docs/requirements.md) · [Measured baseline](docs/results.md) · [Pre-hardware CI evidence](evidence/prehardware-ci.md) · [Board bring-up](docs/de2-bringup.md) · [Hardware trial](evidence/hardware-trial.md) · [Research](docs/sources.md)
+[Requirements](docs/requirements.md) · [Measured baseline](docs/results.md) · [Pre-hardware CI evidence](evidence/prehardware-ci.md) · [DE2 bring-up](docs/de2-bringup.md) · [Basys 3 bring-up](docs/basys3-bringup.md) · [Hardware trial](evidence/hardware-trial.md) · [Research](docs/sources.md)
 
 ## Engineering results
 
@@ -150,3 +150,7 @@ The expanded campaign is retained. Additional cycle-level oracle checks exercise
 ## License
 
 Original repository material is provided under the [MIT License](LICENSE). Toolchains, external references and vendor material retain their own terms; see [NOTICE.md](NOTICE.md).
+
+## Basys 3
+
+The Digilent Basys 3 port targets the XC7A35T-1CPG236C at a 100 MHz requested clock. It reuses the exact same 4,096-vector BIST and FIR datapath as the original DE2 port. Use `make -f Makefile.de2 basys3-top basys3-synth` for the wrapper regression and open-source Artix-7 mapping; see [bring-up and LED acceptance criteria](docs/basys3-bringup.md). Vivado implementation, timing closure and a physical board trial remain pending. The shared BIST now rejects an all-zero/unloaded ROM via its known first impulse sample.
